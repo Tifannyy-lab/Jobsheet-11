@@ -23,6 +23,21 @@ public class Kafe24 {
         int hargaTotal = hargaItems[pilihanMenu - 1] * banyakItem;
         return hargaTotal;
     }
+    public static int hitungDiskon(int total, String kodePromo, boolean isMember) {
+        int persenDiskon = 0;
+        if (kodePromo.equals("DISKON50")) {
+            persenDiskon = 50;
+        } else if (kodePromo.equals("DISKON30")) {
+            persenDiskon = 30;
+        } else {
+            System.out.println("Kode promo invalid");
+        }
+        if (isMember) {
+            persenDiskon += 10;
+        }
+        int nominalDiskon = total * persenDiskon / 100;
+        return nominalDiskon;
+    }
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         System.out.print("Masukkan nama pelanggan: ");
@@ -32,12 +47,33 @@ public class Kafe24 {
         System.out.print("Masukkan jam kunjung (0-23): ");
         int jam = sc.nextInt();
         Menu(nama, member, jam);
-        System.out.print("\nMasukkan nomor menu yang ingin Anda pesan: ");
-        int pilihanMenu = sc.nextInt();
-        System.out.print("Masukkan jumlah item yang ingin dipesan: ");
-        int banyakItem = sc.nextInt();
-        int totalBayar = hitungTotalHarga24(pilihanMenu, banyakItem);
-        System.out.println("Total harga untuk pesanan Anda: Rp" + totalBayar);
+        System.out.print("\nBerapa jenis menu yang ingin dipesan? ");
+        int jumlahJenis = sc.nextInt();
+        int totalHarga = 0;
+        for (int i = 1; i <= jumlahJenis; i++) {
+            System.out.println("\nPesanan ke-" + i);
+            int pilihanMenu;
+            while (true) {
+                System.out.print("Masukkan nomor menu (1-6): ");
+                pilihanMenu = sc.nextInt();
+                if (pilihanMenu >= 1 && pilihanMenu <= 6) {
+                    break;
+                }
+                System.out.println("Menu tidak tersedia");
+            }
+            System.out.print("Masukkan jumlah item yang ingin dipesan: ");
+            int banyakItem = sc.nextInt();
+
+            totalHarga += hitungTotalHarga24(pilihanMenu, banyakItem);
+        }
+        sc.nextLine(); // membersihkan sisa newline setelah nextInt()
+        System.out.print("\nMasukkan kode promo: ");
+        String kodePromo = sc.nextLine();
+        int diskon = hitungDiskon(totalHarga, kodePromo, member);
+        int totalBayar = totalHarga - diskon;
+        System.out.println("\nTotal harga     : Rp" + totalHarga);
+        System.out.println("Besar diskon    : Rp" + diskon);
+        System.out.println("Total yang dibayar: Rp" + totalBayar);
         sc.close();
     }
 }
